@@ -335,28 +335,6 @@
             cursor: default;
         }
 
-        .device-privacy-btn {
-            background: var(--panel2);
-            color: var(--text);
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 10px 14px;
-            font-size: 12px;
-            font-weight: 700;
-            cursor: pointer;
-            transition: 0.2s;
-        }
-
-        .device-privacy-btn:hover {
-            border-color: var(--green);
-        }
-
-        .device-privacy-btn.active {
-            background: rgba(57,189,131,0.12);
-            border-color: rgba(57,189,131,0.45);
-            color: var(--green);
-        }
-
         .empty {
             grid-column: 1 / -1;
             text-align: center;
@@ -476,15 +454,6 @@
         <div class="section-header">
             <h2>🎁 The presents</h2>
             <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:flex-end;">
-                <button
-                    class="device-privacy-btn"
-                    id="devicePrivacyButton"
-                    type="button"
-                    aria-pressed="false"
-                    onclick="toggleDevicePrivacy()"
-                >
-                    🙈 Hide bought presents on this device
-                </button>
                 <div class="result-count" id="resultCount"></div>
             </div>
         </div>
@@ -617,28 +586,9 @@
 
         let purchasedProducts = {};
 
-        // This preference is stored only in this browser's local storage.
-        // It does not change purchase data or affect anyone else's device.
+        // This browser hides purchase statuses locally; no page control is shown.
         const DEVICE_PRIVACY_KEY = "christmas_hide_bought_on_this_device";
-        let hideBoughtOnThisDevice = localStorage.getItem(DEVICE_PRIVACY_KEY) === "true";
-
-        function updateDevicePrivacyButton() {
-            const button = document.getElementById("devicePrivacyButton");
-            if (!button) return;
-
-            button.classList.toggle("active", hideBoughtOnThisDevice);
-            button.setAttribute("aria-pressed", String(hideBoughtOnThisDevice));
-            button.textContent = hideBoughtOnThisDevice
-                ? "👀 Show bought presents on this device"
-                : "🙈 Hide bought presents on this device";
-        }
-
-        function toggleDevicePrivacy() {
-            hideBoughtOnThisDevice = !hideBoughtOnThisDevice;
-            localStorage.setItem(DEVICE_PRIVACY_KEY, String(hideBoughtOnThisDevice));
-            updateDevicePrivacyButton();
-            renderProducts();
-        }
+        const hideBoughtOnThisDevice = true;
 
 
         // ==========================================
@@ -1003,8 +953,6 @@
 
         console.log("Starting gift website...");
 
-        updateDevicePrivacyButton();
-        
         filterProducts();
         
         console.log("Products:", products);
