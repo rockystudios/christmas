@@ -32,7 +32,9 @@
   }
 
   function money(value) {
-    return Number(value || 0).toLocaleString("en-US", {style:"currency",currency:"USD"});
+    const amount = Number(value);
+    if (!Number.isFinite(amount) || amount <= 0) return "Price TBD";
+    return amount.toLocaleString("en-US", {style:"currency",currency:"USD"});
   }
 
   function toast(message) {
