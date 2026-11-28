@@ -586,9 +586,12 @@
 
         let purchasedProducts = {};
 
-        // This browser hides purchase statuses locally; no page control is shown.
+        // Purchase statuses are hidden only in browsers where the user
+        // previously enabled this device's privacy preference.
+        // Other devices remain unaffected.
         const DEVICE_PRIVACY_KEY = "christmas_hide_bought_on_this_device";
-        const hideBoughtOnThisDevice = true;
+        const hideBoughtOnThisDevice =
+            localStorage.getItem(DEVICE_PRIVACY_KEY) === "true";
 
 
         // ==========================================
