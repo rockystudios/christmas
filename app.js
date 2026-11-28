@@ -2,8 +2,8 @@
 (function () {
   "use strict";
 
-  const SUPABASE_URL = "https://pwpnclfmloebkokjcbis.supabase.co";
-  const SUPABASE_ANON_KEY = "sb_publishable_kJmooLpQKLB88hrgG_qxeQ_H1h_1f6G";
+  const SUPABASE_URL = "https://bfsurhrzvipayckfsukz.supabase.co";
+  const SUPABASE_ANON_KEY = "sb_publishable_Mrvplnv9a1T_DRuu-mptDQ_2v-zih3m";
   const client = window.supabase && window.supabase.createClient
     ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
     : null;
