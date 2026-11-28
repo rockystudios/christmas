@@ -93,15 +93,19 @@
     } catch (error) {
       console.error("Startup error:", error);
       setConnection("offline", "Connection error");
-      renderError("Couldn't load your account. " + error.message);
+      renderError("Could not load your account. " + error.message);
     }
+  }
+
+  function renderError(message) {
+    app.innerHTML = '<div class="empty-state"><strong>Something went wrong</strong>' + escapeHtml(message) + '</div>';
   }
 
   function renderAuth(mode) {
     authMode = mode || "signup";
     const signup = authMode === "signup";
     app.innerHTML =
-      '<section class="hero"><div class="eyebrow">✦ Christmas 2026 ✦</div><h1>Your gifts.<br><span>Your people.</span></h1><p>Make a wishlist, find your friends, and make someone's Christmas.</p></section>' +
+      '<section class="hero"><div class="eyebrow">✦ Christmas 2026 ✦</div><h1>Your gifts.<br><span>Your people.</span></h1><p>Make a wishlist, find your friends, and make someone&#39;s Christmas.</p></section>' +
       '<section class="panel auth-wrap"><div class="auth-tabs"><button class="' + (signup ? "active" : "") + '" data-action="auth-tab" data-mode="signup">Create account</button><button class="' + (!signup ? "active" : "") + '" data-action="auth-tab" data-mode="login">Log in</button></div>' +
       '<h2>' + (signup ? "Join the gift list 🎁" : "Welcome back 🎄") + '</h2><p class="subtext">' + (signup ? "Create your account to start building your wishlist." : "Log in to see your wishlist and friends.") + '</p>' +
       '<form id="authForm">' +
@@ -326,25 +330,25 @@
   }
 
   async function claimGift(itemId) {
-    if (!confirm("Claim this present? Other people will see that it’s taken, but the wishlist owner won't see who claimed it.")) return;
+    if (!confirm("Claim this present? Other people will see that it’s taken, but the wishlist owner will not see who claimed it.")) return;
     try {
       const result = await client.rpc("claim_wishlist_item", {wishlist_item_id:itemId});
       if (result.error) throw result.error;
       if (!result.data) {
         toast("Someone already claimed this gift.");
       } else {
-        toast("You claimed this gift. You're a legend! 🎁");
+        toast("You claimed this gift. You are a legend! 🎁");
       }
       if (activeProfile) renderProfile(activeProfile.id);
     } catch (error) {
-      toast("Couldn't claim gift: " + error.message);
+      toast("Could not claim gift: " + error.message);
     }
   }
 
   async function deleteGift(itemId) {
     if (!confirm("Remove this gift from your wishlist?")) return;
     const result = await client.from("wishlist_items").delete().eq("id",itemId).eq("owner_id",currentUser.id);
-    if (result.error) { toast("Couldn't delete: " + result.error.message); return; }
+    if (result.error) { toast("Could not delete: " + result.error.message); return; }
     toast("Gift removed.");
     renderProfile(currentUser.id);
   }
