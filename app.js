@@ -107,40 +107,35 @@
     authMode = mode || "signup";
     const signup = authMode === "signup";
     app.innerHTML =
-      '<section class="hero"><div class="eyebrow">✦ Christmas 2026 ✦</div><h1>Your gifts.<br><span>Your people.</span></h1><p>Make a wishlist, find your friends, and make someone&#39;s Christmas.</p></section>' +
       '<section class="panel auth-wrap"><div class="auth-tabs"><button class="' + (signup ? "active" : "") + '" data-action="auth-tab" data-mode="signup">Create account</button><button class="' + (!signup ? "active" : "") + '" data-action="auth-tab" data-mode="login">Log in</button></div>' +
-      '<h2>' + (signup ? "Join the gift list 🎁" : "Welcome back 🎄") + '</h2><p class="subtext">' + (signup ? "Create your account to start building your wishlist." : "Log in to see your wishlist and friends.") + '</p>' +
       '<form id="authForm">' +
       (signup ? '<div class="field"><label for="fullName">FULL NAME</label><input id="fullName" name="fullName" autocomplete="name" maxlength="80" required placeholder="Your first and last name"></div>' : '') +
       '<div class="field"><label for="email">EMAIL</label><input id="email" name="email" type="email" autocomplete="email" required placeholder="you@example.com"></div>' +
       '<div class="field"><label for="password">PASSWORD</label><input id="password" name="password" type="password" autocomplete="' + (signup ? "new-password" : "current-password") + '" minlength="8" required placeholder="At least 8 characters"></div>' +
       '<p id="authError" class="form-error"></p><button class="btn btn-primary btn-block" type="submit">' + (signup ? "Create my account →" : "Log in →") + '</button></form>' +
-      '<p class="form-note">Passwords are securely handled by Supabase Authentication. Never share your password with anyone.</p></section>';
+      '</section>';
   }
 
   function renderHome() {
     setAccountNav();
     app.innerHTML =
-      '<section class="hero"><div class="eyebrow">✦ Your Christmas starts here ✦</div><h1>Make a little<br><span>Christmas magic.</span></h1><p>Build your wishlist, discover your friends, and find the perfect present.</p></section>' +
-      '<div class="toolbar"><h2>🎁 Discover people</h2><div class="toolbar-actions"><button class="btn btn-secondary" data-action="my-page">My wishlist</button><button class="btn btn-primary" data-action="add-gift">＋ Add a gift</button></div></div>' +
+      '<div class="toolbar"><div class="toolbar-actions"><button class="btn btn-secondary" data-action="my-page">My wishlist</button><button class="btn btn-primary" data-action="add-gift">＋ Add a gift</button></div></div>' +
       '<form class="searchbar" id="searchForm"><input id="searchPeople" type="search" placeholder="Search people by full name…" autocomplete="off"><button class="btn btn-primary" type="submit">Search</button></form>' +
-      '<div class="section-heading"><h2 id="peopleHeading">People on Giftly</h2><span class="muted" id="peopleCount"></span></div><section class="people-grid" id="peopleGrid"><div class="empty-state">Loading people…</div></section>';
+      '<section class="people-grid" id="peopleGrid"></section>';
     loadPeople("");
   }
 
   async function loadPeople(searchTerm) {
     const grid = document.getElementById("peopleGrid");
     if (!grid) return;
-    grid.innerHTML = '<div class="empty-state">Finding people…</div>';
+    grid.innerHTML = "";
     try {
       let query = client.from("profiles").select("id,full_name,avatar_url,background_url").order("full_name").limit(60);
       if (searchTerm) query = query.ilike("full_name", "%" + searchTerm.replace(/[%_]/g, "") + "%");
       const result = await query;
       if (result.error) throw result.error;
-      document.getElementById("peopleCount").textContent = result.data.length + " people";
-      document.getElementById("peopleHeading").textContent = searchTerm ? "Search results" : "People on Giftly";
       if (!result.data.length) {
-        grid.innerHTML = '<div class="empty-state"><strong>No people found</strong>Try another name or invite your friends to join.</div>';
+        grid.innerHTML = "";
         return;
       }
       grid.innerHTML = result.data.map(function (person) {
@@ -167,7 +162,7 @@
         (isOwner ? '<button class="btn btn-secondary" data-action="edit-profile">Edit page</button><button class="btn btn-primary" data-action="add-gift">＋ Add a gift</button>' : '') +
         '</div></div>' +
         '<section class="profile-hero" style="' + (cover ? "background-image:linear-gradient(120deg,rgba(9,13,20,.25),rgba(9,13,20,.8)),url(&quot;" + escapeHtml(cover) + "&quot;)" : "") + '"><div class="profile-heading"><img class="profile-avatar" src="' + escapeHtml(avatar) + '" alt=""><div><h1>' + escapeHtml(profile.full_name) + '</h1><p>' + (isOwner ? "Your Christmas wishlist" : "Christmas wishlist") + '</p></div></div></section>' +
-        '<div class="section-heading"><h2>🎁 The wishlist</h2><span class="muted" id="giftCount"></span></div><section class="gift-grid" id="giftGrid"><div class="empty-state">Loading wishlist…</div></section>';
+        '<section class="gift-grid" id="giftGrid"></section>';
       await loadGifts(profile.id, isOwner);
     } catch (error) {
       console.error(error);
@@ -182,16 +177,15 @@
       const result = await client.rpc("get_wishlist_items", {wishlist_owner_id:ownerId});
       if (result.error) throw result.error;
       const gifts = result.data || [];
-      document.getElementById("giftCount").textContent = gifts.length + " gifts";
       if (!gifts.length) {
-        grid.innerHTML = '<div class="empty-state"><strong>' + (isOwner ? "Your wishlist is waiting!" : "No gifts added yet") + '</strong>' + (isOwner ? "Add your first gift and let the magic begin." : "Check back later for new ideas.") + '</div>';
+        grid.innerHTML = "";
         return;
       }
       grid.innerHTML = gifts.map(function (gift) {
         const image = safeUrl(gift.image_url) || "https://placehold.co/700x420/182333/ffffff?text=Gift";
         const link = safeUrl(gift.product_url);
         const claimed = Boolean(gift.is_claimed);
-        return '<article class="gift-card"><div class="gift-image"><img src="' + escapeHtml(image) + '" alt="' + escapeHtml(gift.title) + '" loading="lazy"></div><div class="gift-body"><h3>' + escapeHtml(gift.title) + '</h3><p class="gift-description">' + escapeHtml(gift.description || "A little something for Christmas.") + '</p><div class="gift-meta"><span class="gift-price">' + money(gift.price) + '</span>' + (claimed ? '<span class="claimed-tag">✓ CLAIMED</span>' : '') + '</div><div class="gift-actions">' +
+        return '<article class="gift-card"><div class="gift-image"><img src="' + escapeHtml(image) + '" alt="' + escapeHtml(gift.title) + '" loading="lazy"></div><div class="gift-body"><h3>' + escapeHtml(gift.title) + '</h3>' + (gift.description ? '<p class="gift-description">' + escapeHtml(gift.description) + '</p>' : '') + '<div class="gift-meta"><span class="gift-price">' + money(gift.price) + '</span>' + (claimed ? '<span class="claimed-tag">✓ CLAIMED</span>' : '') + '</div><div class="gift-actions">' +
           (link ? '<a class="btn btn-secondary" href="' + escapeHtml(link) + '" target="_blank" rel="noopener noreferrer">View gift ↗</a>' : '') +
           (isOwner ? '<button class="btn btn-quiet" data-action="delete-gift" data-id="' + escapeHtml(gift.id) + '">Delete</button>' : (!claimed ? '<button class="btn btn-green" data-action="claim-gift" data-id="' + escapeHtml(gift.id) + '">I’ll buy this!</button>' : '')) +
           '</div></div></article>';
@@ -251,7 +245,7 @@
           const saved = await client.from("profiles").upsert({id:currentUser.id,full_name:fullName},{onConflict:"id"}).select().single();
           if (saved.error) throw saved.error;
           currentProfile = saved.data;
-          toast("Account created! Welcome to Giftly 🎄");
+          toast("Account created.");
           setAccountNav();
           renderHome();
         } else {
@@ -263,7 +257,7 @@
         const result = await client.auth.signInWithPassword({email:email,password:password});
         if (result.error) throw result.error;
         await refreshSession();
-        toast("Welcome back!");
+        toast("Logged in.");
       }
     } catch (error) {
       errorBox.textContent = error.message || "Something went wrong.";
@@ -297,7 +291,7 @@
       });
       if (result.error) throw result.error;
       document.getElementById("modalBackdrop").remove();
-      toast("Present added to your wishlist!");
+      toast("Gift added.");
       renderProfile(currentUser.id);
     } catch (error) {
       errorBox.textContent = error.message;
@@ -323,7 +317,7 @@
       currentProfile = result.data;
       document.getElementById("modalBackdrop").remove();
       setAccountNav();
-      toast("Your page has been updated!");
+      toast("Saved.");
       renderProfile(currentUser.id);
     } catch (error) {
       errorBox.textContent = error.message;
