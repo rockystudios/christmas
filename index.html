@@ -590,8 +590,36 @@
         // previously enabled this device's privacy preference.
         // Other devices remain unaffected.
         const DEVICE_PRIVACY_KEY = "christmas_hide_bought_on_this_device";
-        const hideBoughtOnThisDevice =
+        let hideBoughtOnThisDevice =
             localStorage.getItem(DEVICE_PRIVACY_KEY) === "true";
+
+        // Hidden local-only shortcut: Ctrl + Alt + Shift + B.
+        // This changes only this browser's preference and never writes to Supabase.
+        function toggleLocalPurchaseVisibility() {
+            hideBoughtOnThisDevice = !hideBoughtOnThisDevice;
+            localStorage.setItem(
+                DEVICE_PRIVACY_KEY,
+                String(hideBoughtOnThisDevice)
+            );
+            renderProducts();
+            console.info(
+                hideBoughtOnThisDevice
+                    ? "Purchase statuses hidden on this device."
+                    : "Purchase statuses visible on this device."
+            );
+        }
+
+        document.addEventListener("keydown", event => {
+            if (
+                event.ctrlKey &&
+                event.altKey &&
+                event.shiftKey &&
+                event.key.toLowerCase() === "b"
+            ) {
+                event.preventDefault();
+                toggleLocalPurchaseVisibility();
+            }
+        });
 
 
         // ==========================================
