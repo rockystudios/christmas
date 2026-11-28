@@ -161,7 +161,7 @@
         '<div class="toolbar"><button class="btn btn-quiet" data-action="home">← Discover people</button><div class="toolbar-actions">' +
         (isOwner ? '<button class="btn btn-secondary" data-action="edit-profile">Edit page</button><button class="btn btn-primary" data-action="add-gift">＋ Add a gift</button>' : '') +
         '</div></div>' +
-        '<section class="profile-hero" style="' + (cover ? "background-image:linear-gradient(120deg,rgba(9,13,20,.25),rgba(9,13,20,.8)),url(&quot;" + escapeHtml(cover) + "&quot;)" : "") + '"><div class="profile-heading"><img class="profile-avatar" src="' + escapeHtml(avatar) + '" alt=""><div><h1>' + escapeHtml(profile.full_name) + '</h1><p>' + (isOwner ? "Your Christmas wishlist" : "Christmas wishlist") + '</p></div></div></section>' +
+        '<section class="profile-hero" style="' + (cover ? "background-image:linear-gradient(120deg,rgba(9,13,20,.25),rgba(9,13,20,.8)),url(&quot;" + escapeHtml(cover) + "&quot;)" : "") + '"><div class="profile-heading"><img class="profile-avatar" src="' + escapeHtml(avatar) + '" alt=""><div><h1>' + escapeHtml(profile.full_name) + '</h1></div></div></section>' +
         '<section class="gift-grid" id="giftGrid"></section>';
       await loadGifts(profile.id, isOwner);
     } catch (error) {
