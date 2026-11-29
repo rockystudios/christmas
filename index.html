@@ -144,7 +144,7 @@
 
         .filters {
             display: grid;
-            grid-template-columns: 1fr 1fr 1.2fr auto;
+            grid-template-columns: 1fr 1fr 1.15fr 1.2fr auto;
             gap: 15px;
             align-items: end;
         }
@@ -452,6 +452,17 @@
                 <div class="field">
                     <label for="maxPrice">MAXIMUM ($)</label>
                     <input type="number" id="maxPrice" min="0" value="1000">
+                </div>
+
+                <div class="field">
+                    <label for="priorityFilter">WISHLIST PRIORITY</label>
+                    <select id="priorityFilter">
+                        <option value="all">All priorities</option>
+                        <option value="most">★ Most wanted</option>
+                        <option value="high">High priority</option>
+                        <option value="want">Want</option>
+                        <option value="normal">Normal</option>
+                    </select>
                 </div>
 
                 <div class="field">
@@ -938,6 +949,7 @@
                 document.getElementById("products").innerHTML = `
                     <div class="empty">
                         <h3>Invalid budget 😭</h3>
+                        <p>Enter a valid minimum and maximum price.</p>
                     </div>
                 `;
 
@@ -947,11 +959,19 @@
 
             }
 
+            const priority = document.getElementById("priorityFilter").value;
             const sort = document.getElementById("sort").value;
 
-            let filtered = products.filter(product =>
-                product.price >= min && product.price <= max
-            );
+            let filtered = products.filter(product => {
+                const matchesPrice =
+                    product.price >= min && product.price <= max;
+
+                const matchesPriority =
+                    priority === "all" ||
+                    (product.priority || "normal") === priority;
+
+                return matchesPrice && matchesPriority;
+            });
 
             if (sort === "low") {
                 filtered.sort((a, b) => a.price - b.price);
@@ -981,9 +1001,27 @@
 
             if (visibleProducts === null) {
 
-                visibleProducts = products.filter(product =>
-                    product.price >= min && product.price <= max
-                );
+                const priority = document.getElementById("priorityFilter").value;
+                const sort = document.getElementById("sort").value;
+
+                visibleProducts = products.filter(product => {
+                    const matchesPrice =
+                        product.price >= min && product.price <= max;
+
+                    const matchesPriority =
+                        priority === "all" ||
+                        (product.priority || "normal") === priority;
+
+                    return matchesPrice && matchesPriority;
+                });
+
+                if (sort === "low") {
+                    visibleProducts.sort((a, b) => a.price - b.price);
+                }
+
+                if (sort === "high") {
+                    visibleProducts.sort((a, b) => b.price - a.price);
+                }
 
             }
 
@@ -1094,6 +1132,10 @@
 
         document
             .getElementById("sort")
+            .addEventListener("change", filterProducts);
+
+        document
+            .getElementById("priorityFilter")
             .addEventListener("change", filterProducts);
 
         document
