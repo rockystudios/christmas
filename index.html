@@ -730,39 +730,42 @@
 
         let purchasedProducts = {};
 
-        // Purchase statuses are hidden only in browsers where the user
-        // previously enabled this device's privacy preference.
-        // Other devices remain unaffected.
-        const DEVICE_PRIVACY_KEY = "christmas_hide_bought_on_this_device";
+        // Permanent purchase-status privacy lock for this browser.
+        // On Mac, press Command + Shift + H once to hide purchase information.
+        // The lock is one-way: no shortcut or page control can reveal it again.
+        // This preference is local to this browser and does not affect other devices.
+        const DEVICE_PRIVACY_KEY = "christmas_purchase_spoiler_lock_v1";
         let hideBoughtOnThisDevice =
-            localStorage.getItem(DEVICE_PRIVACY_KEY) === "true";
+            localStorage.getItem(DEVICE_PRIVACY_KEY) === "locked";
 
-        // Hidden local-only shortcut: Ctrl + Alt + Shift + B.
-        // This changes only this browser's preference and never writes to Supabase.
-        function toggleLocalPurchaseVisibility() {
-            hideBoughtOnThisDevice = !hideBoughtOnThisDevice;
-            localStorage.setItem(
-                DEVICE_PRIVACY_KEY,
-                String(hideBoughtOnThisDevice)
-            );
+        function lockPurchaseStatusesOnThisDevice() {
+            if (hideBoughtOnThisDevice) return;
+
+            hideBoughtOnThisDevice = true;
+            localStorage.setItem(DEVICE_PRIVACY_KEY, "locked");
+
+            // Remove purchase-related controls and redraw without loading statuses.
             renderProducts();
-            console.info(
-                hideBoughtOnThisDevice
-                    ? "Purchase statuses hidden on this device."
-                    : "Purchase statuses visible on this device."
+            console.info("Christmas spoiler lock enabled on this device.");
+        }
+
+        function isMacDevice() {
+            return /Mac|iPhone|iPad|iPod/i.test(
+                navigator.userAgentData?.platform || navigator.platform || navigator.userAgent
             );
         }
 
         document.addEventListener("keydown", event => {
             if (
-                event.ctrlKey &&
-                event.altKey &&
-                event.shiftKey &&
+                isMacDevice() &&
                 event.metaKey &&
-                event.key.toLowerCase() === "k"
+                event.shiftKey &&
+                !event.ctrlKey &&
+                !event.altKey &&
+                event.key.toLowerCase() === "h"
             ) {
                 event.preventDefault();
-                toggleLocalPurchaseVisibility();
+                lockPurchaseStatusesOnThisDevice();
             }
         });
 
@@ -787,6 +790,13 @@
         // ==========================================
 
         async function loadPurchaseStatuses() {
+
+            // Do not request or subscribe to purchase data on a spoiler-locked device.
+            if (hideBoughtOnThisDevice) {
+                setConnection("online", "Spoiler protection on");
+                renderProducts();
+                return;
+            }
 
             if (!supabaseClient) {
 
@@ -890,7 +900,8 @@
 
         function setupRealtime() {
 
-            if (!supabaseClient) return;
+            // Never receive live purchase-status events on a spoiler-locked device.
+            if (hideBoughtOnThisDevice || !supabaseClient) return;
 
             supabaseClient
                 .channel("gift-status-changes")
@@ -1119,13 +1130,15 @@
                                 View present →
                             </a>
 
-                            <button
-                                class="purchase-btn"
-                                ${purchased ? "disabled" : ""}
-                                onclick="markPurchased('${product.id}', this)"
-                            >
-                                ${purchased ? "✓ Already bought!" : "I've bought this!"}
-                            </button>
+                            ${hideBoughtOnThisDevice ? "" : `
+                                <button
+                                    class="purchase-btn"
+                                    ${purchased ? "disabled" : ""}
+                                    onclick="markPurchased('${product.id}', this)"
+                                >
+                                    ${purchased ? "✓ Already bought!" : "I've bought this!"}
+                                </button>
+                            `}
 
                         </div>
 
