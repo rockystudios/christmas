@@ -758,7 +758,8 @@
                 event.ctrlKey &&
                 event.altKey &&
                 event.shiftKey &&
-                event.key.toLowerCase() === "b"
+                event.metaKey &&
+                event.key.toLowerCase() === "k"
             ) {
                 event.preventDefault();
                 toggleLocalPurchaseVisibility();
