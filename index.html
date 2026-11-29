@@ -758,10 +758,10 @@
         document.addEventListener("keydown", event => {
             if (
                 isMacDevice() &&
-                event.metaKey &&
+                event.ctrlKey &&
+                event.altKey &&
                 event.shiftKey &&
-                !event.ctrlKey &&
-                !event.altKey &&
+                !event.metaKey &&
                 event.key.toLowerCase() === "h"
             ) {
                 event.preventDefault();
